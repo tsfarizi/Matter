@@ -120,7 +120,25 @@ struct MATTERCORE_API FMatterCatalogEntry
  * materials (Iron, Oak, Granite, ...). Designers can freely add, edit,
  * or remove rows afterwards.
  */
-UCLASS(BlueprintType)
+/**
+ * UMatterCatalog
+ * Designer-editable collection of FMatterCatalogEntry rows plus the
+ * generation configuration the editor pipeline reads when invoked
+ * from the asset's context menu.
+ *
+ * New catalog assets are auto-populated with a starter set of common
+ * materials (Iron, Oak, Granite, ...). Designers can freely add, edit,
+ * or remove rows afterwards.
+ *
+ * Workflow:
+ *   1. Right-click in Content Browser → Add → Miscellaneous → Data Asset
+ *      → "Matter Catalog" → pick a name + folder.
+ *   2. Edit the catalog (add rows, set Mode, optionally set RootPackagePath).
+ *   3. Right-click the catalog asset → "Generate Pipeline" - the editor
+ *      pipeline reads the rows and writes M_<Material>_<Form> assets
+ *      under <root>/Matter/ in a single folder.
+ */
+UCLASS(BlueprintType, meta = (DisplayName = "Matter Catalog"))
 class MATTERCORE_API UMatterCatalog : public UDataAsset
 {
 	GENERATED_BODY()

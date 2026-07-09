@@ -24,6 +24,14 @@ public:
 	//       produce a tag). Used for translation between typed FName fields
 	//       and FGameplayTag form tags. -----
 	static const FName FormName_Raw;
+	static const FName FormName_Ore;
+	static const FName FormName_Log;
+	static const FName FormName_Stone;
+	static const FName FormName_Nugget;
+	static const FName FormName_Beam;
+	static const FName FormName_Block;
+	static const FName FormName_Ingot;
+	static const FName FormName_Plank;
 	static const FName FormName_Polished;
 	static const FName FormName_Refined;
 	static const FName FormName_Blade;

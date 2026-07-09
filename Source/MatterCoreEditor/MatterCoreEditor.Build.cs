@@ -7,46 +7,27 @@ public class MatterCoreEditor : ModuleRules
 	public MatterCoreEditor(ReadOnlyTargetRules Target) : base(Target)
 	{
 		PCHUsage = ModuleRules.PCHUsageMode.UseExplicitOrSharedPCHs;
-		
-		PublicIncludePaths.AddRange(
-			new string[] {
-			}
-		);
-			
-		PrivateIncludePaths.AddRange(
-			new string[] {
-			}
-		);
-		
-		PublicDependencyModuleNames.AddRange(
-			new string[]
-			{
-				"Core",
-				"CoreUObject",
-				"Engine",
-				"MatterCore",
-				"PrimalTypes",
-				"GameplayTags",
-				"UnrealEd",
-				"AssetTools"
-			}
-		);
-		
-		PrivateDependencyModuleNames.AddRange(
-			new string[]
-			{
-				"CoreUObject",
-				"Engine",
-				"Slate",
-				"SlateCore",
-				"UnrealEd",
-				"AssetTools",
-				"MatterCore",
-				"MatterTransformation",
-				"MatterRefinery",
-				"ContentBrowser",
-				"ToolMenus"
-			}
-		);
+
+		PublicDependencyModuleNames.AddRange(new string[]
+		{
+			"Core",
+			"CoreUObject",
+			"Engine",
+			"MatterCore",
+			"PrimalTypes",
+			"GameplayTags",
+			"UnrealEd",
+			"AssetTools",
+			"EditorSubsystem"  // UEditorSubsystem base class
+		});
+
+		PrivateDependencyModuleNames.AddRange(new string[]
+		{
+			"Slate",
+			"SlateCore",
+			// Pipeline invokes the runtime extension rules for tier derivation.
+			"MatterTransformation",
+			"MatterRefinery"
+		});
 	}
 }

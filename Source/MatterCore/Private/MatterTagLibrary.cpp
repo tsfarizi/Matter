@@ -5,7 +5,15 @@
 // =========================================================================
 // Form name FName constants
 // =========================================================================
-const FName UMatterTagLibrary::FormName_Raw      = FName(TEXT("Raw"));
+const FName UMatterTagLibrary::FormName_Raw       = FName(TEXT("Raw"));
+const FName UMatterTagLibrary::FormName_Ore      = FName(TEXT("Ore"));
+const FName UMatterTagLibrary::FormName_Log      = FName(TEXT("Log"));
+const FName UMatterTagLibrary::FormName_Stone    = FName(TEXT("Stone"));
+const FName UMatterTagLibrary::FormName_Nugget   = FName(TEXT("Nugget"));
+const FName UMatterTagLibrary::FormName_Beam     = FName(TEXT("Beam"));
+const FName UMatterTagLibrary::FormName_Block    = FName(TEXT("Block"));
+const FName UMatterTagLibrary::FormName_Ingot    = FName(TEXT("Ingot"));
+const FName UMatterTagLibrary::FormName_Plank    = FName(TEXT("Plank"));
 const FName UMatterTagLibrary::FormName_Polished = FName(TEXT("Polished"));
 const FName UMatterTagLibrary::FormName_Refined  = FName(TEXT("Refined"));
 const FName UMatterTagLibrary::FormName_Blade    = FName(TEXT("Blade"));
