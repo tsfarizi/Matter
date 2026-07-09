@@ -46,7 +46,6 @@ public class MatterCoreEditor : ModuleRules
 				"MatterRefinery",
 				"ContentBrowser",
 				"ToolMenus"
-				// MatterEditorUI dependency removed to break cycle
 			}
 		);
 	}

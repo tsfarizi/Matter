@@ -30,14 +30,16 @@ UMatterDefinitionFactory::UMatterDefinitionFactory()
 
 bool UMatterDefinitionFactory::ConfigureProperties()
 {
-	// Delegate UI creation to MatterEditorUI module via static delegate
+	// Optional legacy hook: if a delegate was bound by an external module,
+	// let it run its own configuration flow. The current plugin doesn't bind
+	// anything here, so we fall through to the default "accept settings and
+	// proceed" behavior.
 	if (OnConfigureFactory.IsBound())
 	{
 		return OnConfigureFactory.Execute(this);
 	}
 
-	// Fallback if UI module is not loaded (or delegate not bound)
-	// Just proceed with default settings
+	// Fallback: just proceed with default settings.
 	return true;
 }
 
