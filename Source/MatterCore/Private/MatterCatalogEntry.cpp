@@ -87,15 +87,22 @@ void UMatterCatalog::PostInitProperties()
 {
 	Super::PostInitProperties();
 
-	// Auto-populate only for brand-new instances:
-	//  - Skip the CDO (avoids re-populating the class default every restart).
-	//  - Skip objects currently being deserialized (RF_NeedLoad is cleared after Serialize).
-	// For loaded assets, the disk contents overwrite our defaults via Serialize() — so
-	// user-saved edits are never lost.
-	if (!HasAnyFlags(RF_ClassDefaultObject | RF_NeedLoad) && Entries.Num() == 0)
-	{
-		PopulateDefaultEntries();
-	}
+	// Intentionally do nothing.
+	//
+	// An earlier version of this method auto-populated the default starter
+	// library on first construction, but that created a load-order race:
+	// UMatterCatalog can be constructed by the editor factory BEFORE
+	// FMatterSystemModule::StartupModule has registered the native
+	// gameplay tags (Rarity.*, Material.*). When that happened,
+	// PopulateDefaultEntries ran with RF_NeedLoad cleared and the
+	// RequestGameplayTag(..., false) calls produced invalid FGameplayTag
+	// rows that the designer then had to clean up by hand.
+	//
+	// The pipeline is now driven manually: designers click the
+	// "Populate Default Entries" button on the catalog's details panel
+	// after the engine has fully loaded. By then the MatterSystem module
+	// is guaranteed to have run StartupModule and the native tags are
+	// registered, so RequestGameplayTag resolves correctly.
 }
 
 void UMatterCatalog::PostLoad()

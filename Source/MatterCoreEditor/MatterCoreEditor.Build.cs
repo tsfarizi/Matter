@@ -28,6 +28,11 @@ public class MatterCoreEditor : ModuleRules
 			// Pipeline invokes the runtime extension rules for tier derivation.
 			"MatterTransformation",
 			"MatterRefinery"
+			// MatterVisual and MaterialEditor are no longer dependencies:
+			// the pipeline no longer auto-generates UMaterialInstanceConstant
+			// assets and no longer reads UMatterVisualDeveloperSettings
+			// (BaseMaterial was removed in favor of designer-assigned
+			// per-extension MaterialInstance soft refs).
 		});
 	}
 }

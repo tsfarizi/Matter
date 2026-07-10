@@ -9,8 +9,10 @@
 #include "Extensions/MatterCoreExtension.h"
 #include "MatterDefinition.h"
 #include "MatterTagLibrary.h"
+#include "MatterEventSubsystem.h"
 #include "MassCommonFragments.h"
 #include "MassExecutionContext.h"
+#include "MassEntityManager.h"
 
 UMatterTransformationProcessor::UMatterTransformationProcessor()
 {
@@ -39,7 +41,7 @@ void UMatterTransformationProcessor::ConfigureQueries(const TSharedRef<FMassEnti
 
 void UMatterTransformationProcessor::Execute(FMassEntityManager& EntityManager, FMassExecutionContext& Context)
 {
-	TransformationQuery.ForEachEntityChunk(Context, [this](FMassExecutionContext& ChunkContext)
+	TransformationQuery.ForEachEntityChunk(Context, [this, &EntityManager](FMassExecutionContext& ChunkContext)
 	{
 		const TArrayView<FMatterFormFragment> FormFragments = ChunkContext.GetMutableFragmentView<FMatterFormFragment>();
 		const TArrayView<FMatterPhysicalFragment> PhysFragments = ChunkContext.GetMutableFragmentView<FMatterPhysicalFragment>();
@@ -96,13 +98,23 @@ void UMatterTransformationProcessor::Execute(FMassEntityManager& EntityManager, 
 
 			// Apply Transformation
 			FormFrag.CurrentFormTag = TargetStep.FormTag;
-			
+
 			// Apply Mass Loss
 			float NewMass = PhysFrag.GetMass() * TargetStep.MassLossMultiplier;
 			PhysFrag.SetMass(NewMass);
-			
+
 			// Trigger Visual Update
 			VisualFrag.bVisualDirty = true;
+
+			// Broadcast form change to game-specific listeners (storage, market, etc.)
+			const FMassEntityHandle EntityHandle = ChunkContext.GetEntity(i);
+			if (UWorld* World = EntityManager.GetWorld())
+			{
+				if (UMatterEventSubsystem* EventSys = UMatterEventSubsystem::Get(World))
+				{
+					EventSys->BroadcastFormChanged(EntityHandle, FormFrag.CurrentFormTag);
+				}
+			}
 		}
 	});
 }

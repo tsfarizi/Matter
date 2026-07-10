@@ -17,8 +17,12 @@
  * Behavior:
  *   - Right-click in Content Browser → Add → Miscellaneous → Data Asset
  *     → "Matter Catalog" (with the catalog icon).
- *   - Creates an empty UMatterCatalog; PostInitProperties on the catalog
- *     auto-populates the default starter library (Iron, Oak, Granite, ...).
+ *   - Creates an empty UMatterCatalog. The designer seeds it with the
+ *     default starter library (Iron, Oak, Granite, ...) by clicking the
+ *     "Populate Default Entries" button on the details panel after the
+ *     editor has fully loaded. Auto-population at construction time was
+ *     removed because the native gameplay tags (Rarity.*, Material.*)
+ *     may not be registered yet when the factory runs.
  */
 UCLASS()
 class MATTERCOREEDITOR_API UMatterCatalogFactory : public UFactory

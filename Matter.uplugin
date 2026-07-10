@@ -51,6 +51,11 @@
 			"LoadingPhase": "Default"
 		},
 		{
+			"Name": "MatterEvents",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		},
+		{
 			"Name": "MatterCoreEditor",
 			"Type": "Editor",
 			"LoadingPhase": "Default"

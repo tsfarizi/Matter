@@ -11,6 +11,7 @@
 class UMatterDefinition;
 class UMatterCatalog;
 class UMatterCatalogEntry;
+class UMatterVisualExtension;
 class IAssetTools;
 
 /**
@@ -69,6 +70,10 @@ struct MATTERCOREEDITOR_API FMatterGenerationRequest
  *   - reads designer-editable FMatterCatalogEntry rows from UMatterCatalog,
  *   - drives the per-tier extension rules (UMatterTransformationExtension,
  *     UMatterRefineryExtension) to derive the next tier,
+ *   - attaches an empty UMatterVisualExtension to each generated tier
+ *     (BaseColor copied from the catalog row; StaticMesh and MaterialInstance
+ *     intentionally left null for the designer to fill in via the details
+ *     panel — the pipeline does NOT auto-generate material assets),
  *   - persists each tier via IAssetTools::CreateAsset (no manual NewObject
  *     + CreatePackage) and saves at the end via UPackageTools.
  *
@@ -157,6 +162,25 @@ private:
 		const FString& RootPath,
 		IAssetTools& AssetTools,
 		TArray<FString>& OutErrors);
+
+	// ---- Asset helpers ----
+
+	/**
+	 * Create a UMatterVisualExtension configured for one tier. The
+	 * extension's BaseColor is populated from the catalog row; the
+	 * StaticMesh and MaterialInstance are intentionally left null so
+	 * the designer can fill them in via the details panel. The runtime
+	 * UMatterVisualProcessor falls back to UMatterVisualSchema defaults
+	 * (form-keyed mesh map, then RawOreMesh) and the engine default
+	 * material when these fields are null.
+	 *
+	 * The pipeline does not generate material assets. Each generated
+	 * tier's visual is a pure data carrier until a designer assigns a
+	 * mesh and material via the editor's details panel.
+	 */
+	static UMatterVisualExtension* CreateVisualExtension(
+		UMatterDefinition* Owner,
+		const FLinearColor& BaseColor);
 
 	// ---- Path / naming helpers ----
 

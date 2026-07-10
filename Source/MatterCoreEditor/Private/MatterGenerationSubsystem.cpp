@@ -6,6 +6,7 @@
 #include "MatterTagLibrary.h"
 
 #include "Extensions/MatterCoreExtension.h"
+#include "Extensions/MatterVisualExtension.h"
 #include "Extensions/MatterTransformationExtension.h"
 #include "Extensions/MatterRefineryExtension.h"
 
@@ -90,6 +91,29 @@ FString UMatterGenerationSubsystem::ResolveRootPath(const UMatterCatalog* Catalo
 }
 
 // =============================================================================
+// Asset helpers
+// =============================================================================
+
+UMatterVisualExtension* UMatterGenerationSubsystem::CreateVisualExtension(
+	UMatterDefinition* Owner,
+	const FLinearColor& BaseColor)
+{
+	UMatterVisualExtension* VisualExt = NewObject<UMatterVisualExtension>(
+		Owner, UMatterVisualExtension::StaticClass(), NAME_None, RF_Transactional);
+
+	// Only BaseColor is populated by the pipeline. StaticMesh and
+	// MaterialInstance stay null so the designer can fill them in via
+	// the details panel; the runtime UMatterVisualProcessor falls back
+	// to UMatterVisualSchema::FormMeshDefaults (per-form), then
+	// UMatterVisualSchema::RawOreMesh, and the engine default material.
+	VisualExt->BaseColor  = BaseColor;
+	VisualExt->Metallic   = 0.0f;
+	VisualExt->Roughness  = 0.5f;
+
+	return VisualExt;
+}
+
+// =============================================================================
 // Per-tier creators
 // =============================================================================
 
@@ -145,6 +169,15 @@ UMatterDefinition* UMatterGenerationSubsystem::CreateCoreTier(
 	Core->InitialDurabilityPercent     = 1.0f;
 	Core->InitialQualityAlpha          = 1.0f;
 	NewDef->Extensions.Add(Core);
+
+	// Attach an empty visual extension carrying only the catalog row's
+	// BaseColor. StaticMesh and MaterialInstance are left null for the
+	// designer to assign in the details panel. The runtime
+	// UMatterVisualProcessor resolves the mesh via
+	// UMatterVisualSchema::FormMeshDefaults -> RawOreMesh and the
+	// material via the engine default opaque surface.
+	UMatterVisualExtension* VisualExt = CreateVisualExtension(NewDef, Entry.BaseColor);
+	NewDef->Extensions.Add(VisualExt);
 
 	return NewDef;
 }
@@ -221,6 +254,19 @@ UMatterDefinition* UMatterGenerationSubsystem::CreateTransformationTier(
 			Persisted, UMatterTransformationExtension::StaticClass(), NAME_None, RF_Transactional);
 		NewTransExt->TransformationSteps = SourceTransExt->TransformationSteps;
 		Persisted->Extensions.Add(NewTransExt);
+	}
+
+	// Attach an empty visual extension that inherits the source tier's
+	// BaseColor. StaticMesh and MaterialInstance are intentionally left
+	// null - the derived tier's form is different (e.g. Nugget vs Ore),
+	// so the designer is expected to assign tier-specific visual assets
+	// via the details panel. The pipeline does not propagate mesh or
+	// material from the source tier, since those are form-keyed.
+	if (const UMatterVisualExtension* SourceVisual = Core->GetExtension<UMatterVisualExtension>())
+	{
+		UMatterVisualExtension* NewVisual = CreateVisualExtension(
+			Persisted, SourceVisual->BaseColor);
+		Persisted->Extensions.Add(NewVisual);
 	}
 
 	return Persisted;
@@ -300,6 +346,16 @@ UMatterDefinition* UMatterGenerationSubsystem::CreateRefinedTier(
 	NewRefExt->ConversionRatio = RefExt->ConversionRatio;
 	NewRefExt->TierValueMultiplier = RefExt->TierValueMultiplier;
 	Persisted->Extensions.Add(NewRefExt);
+
+	// Attach an empty visual extension that inherits the source tier's
+	// BaseColor. As with CreateTransformationTier, StaticMesh and
+	// MaterialInstance are left null for the designer to assign per-tier.
+	if (const UMatterVisualExtension* SourceVisual = Transformed->GetExtension<UMatterVisualExtension>())
+	{
+		UMatterVisualExtension* NewVisual = CreateVisualExtension(
+			Persisted, SourceVisual->BaseColor);
+		Persisted->Extensions.Add(NewVisual);
+	}
 
 	return Persisted;
 }

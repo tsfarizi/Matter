@@ -116,25 +116,19 @@ struct MATTERCORE_API FMatterCatalogEntry
  * generation configuration the editor pipeline reads when invoked
  * from the asset's context menu.
  *
- * New catalog assets are auto-populated with a starter set of common
- * materials (Iron, Oak, Granite, ...). Designers can freely add, edit,
- * or remove rows afterwards.
- */
-/**
- * UMatterCatalog
- * Designer-editable collection of FMatterCatalogEntry rows plus the
- * generation configuration the editor pipeline reads when invoked
- * from the asset's context menu.
- *
- * New catalog assets are auto-populated with a starter set of common
- * materials (Iron, Oak, Granite, ...). Designers can freely add, edit,
- * or remove rows afterwards.
+ * New catalog assets are created empty. Designers seed them with a
+ * starter set of common materials (Iron, Oak, Granite, ...) by clicking
+ * the "Populate Default Entries" button on the details panel after the
+ * editor has fully loaded. Designers can freely add, edit, or remove
+ * rows afterwards.
  *
  * Workflow:
  *   1. Right-click in Content Browser → Add → Miscellaneous → Data Asset
  *      → "Matter Catalog" → pick a name + folder.
- *   2. Edit the catalog (add rows, set Mode, optionally set RootPackagePath).
- *   3. Right-click the catalog asset → "Generate Pipeline" - the editor
+ *   2. Click "Populate Default Entries" on the details panel to seed
+ *      the starter library (or add rows by hand).
+ *   3. Edit the catalog (set Mode, optionally set RootPackagePath).
+ *   4. Right-click the catalog asset → "Generate Pipeline" - the editor
  *      pipeline reads the rows and writes M_<Material>_<Form> assets
  *      under <root>/Matter/ in a single folder.
  */

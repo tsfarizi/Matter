@@ -35,7 +35,13 @@ public class MatterVisual : ModuleRules
 				"MassRepresentation",
 				"MassActors",
 				"MassSpawner",
-				"GameplayTags"
+				"GameplayTags",
+				// PrimalTypes provides FPhysicalInfo / FStatRange / FQualityState
+				// / FResourcePool that the visual extension (via MatterCoreExtension
+				// references) and the schema reference indirectly. Listed explicitly
+				// here so cross-module header resolution does not depend on
+				// transitive-only availability.
+				"PrimalTypes"
 				// ... add other public dependencies that you statically link with here ...
 			}
 			);

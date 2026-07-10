@@ -16,6 +16,7 @@ public class MatterTransformation : ModuleRules
 				"Engine",
 				"MatterCore",
 				"MatterVisual",
+				"MatterEvents",
 			"MassCore",
 			"MassEntity",
 			"MassCommon",

@@ -16,6 +16,7 @@ public class MatterRefinery : ModuleRules
 				"Engine",
 				"GameplayTags",
 				"MatterCore",
+				"MatterEvents",
 				"PrimalTypes",
 			"MassCore",
 			"MassEntity",

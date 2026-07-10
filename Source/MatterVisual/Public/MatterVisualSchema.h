@@ -12,8 +12,21 @@ class UStaticMesh;
 
 /**
  * UMatterVisualSchema
- * 
- * Central visual dictionary mapping procedural combinations to static assets.
+ *
+ * Designer-editable form-level visual defaults. Per-material visual
+ * data (mesh, material instance, color) lives on the per-definition
+ * UMatterVisualExtension; this schema is the thin fallback layer for
+ * defaults that the user wants to share across an entire form category
+ * (e.g. "all raw ores share a cube mesh", "all ingots share a bar mesh").
+ *
+ * The runtime resolution chain in UMatterVisualProcessor is:
+ *   1. UMatterVisualExtension on the definition (if valid)
+ *   2. FormMeshDefaults lookup by the entity's current form tag
+ *   3. RawOreMesh (only when the form is Form.Raw.Ore)
+ *   4. nullptr (entity renders with engine default, no warning)
+ *
+ * Designers add new entries to FormMeshDefaults from the editor;
+ * no C++ recompile is required to support a new form.
  */
 UCLASS(BlueprintType)
 class MATTERVISUAL_API UMatterVisualSchema : public UDataAsset
@@ -22,52 +35,33 @@ class MATTERVISUAL_API UMatterVisualSchema : public UDataAsset
 
 public:
 	/**
-	 * Maps a composite key (MaterialTag + FormTag) to a Static Mesh.
-	 * 
-	 * Strict 3-State Visual Mapping Expectations:
-	 * Metals:
-	 * - Form.Raw.Ore         -> Rough Cube Mesh
-	 * - Form.Industrial.Nugget -> Fragment Mesh
-	 * - Form.Industrial.Ingot  -> Smooth Bar Mesh
-	 * 
-	 * Woods:
-	 * - Form.Raw.Log         -> Cylinder Mesh
-	 * - Form.Industrial.Beam -> Long Box Mesh
-	 * - Form.Industrial.Plank-> Thin Slab Mesh
-	 * 
-	 * Stones:
-	 * - Form.Raw.Stone       -> Irregular Mesh
-	 * - Form.Industrial.Block-> Symmetrical Cube
-	 * - Form.Industrial.Polished -> Shiny Cube
+	 * Per-form default static mesh. Keyed by the entity's current
+	 * FGameplayTag form tag (e.g. "Form.Industrial.Ingot" -> bar mesh).
+	 * This is the layer that handles "all ingots look the same unless
+	 * a specific material overrides them via UMatterVisualExtension::StaticMesh".
 	 */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Visual")
-	TMap<FGameplayTag, TObjectPtr<UStaticMesh>> VisualMapping;
+	TMap<FGameplayTag, TSoftObjectPtr<UStaticMesh>> FormMeshDefaults;
 
 	/**
-	 * Convenience default mesh for the Form.Raw.Ore key — used by the
-	 * visual processor when a full schema lookup misses. Designers
-	 * can leave this empty; the processor will fall back to nullptr
-	 * and the visual fragment stays unbound.
+	 * Ultimate fallback for the Raw form. Used when the form is
+	 * Form.Raw.Ore (or any other raw variant the designer has not
+	 * explicitly mapped in FormMeshDefaults). Leaving this empty
+	 * is valid - the processor just leaves the visual fragment unbound.
 	 */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Visual")
-	TObjectPtr<UStaticMesh> RawOreMesh = nullptr;
-
-	/**
-	 * Maps Material Tags (e.g. Material.Metal.Iron) to a base color.
-	 * Used to tint the procedural shader.
-	 */
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Visual")
-	TMap<FGameplayTag, FColor> MaterialColorMapping;
+	TSoftObjectPtr<UStaticMesh> RawOreMesh = nullptr;
 
 	/**
 	 * Calculates the visual scale for a weapon part based on its physical properties.
+	 * Used by the assembly layer to size weapon-piece visuals procedurally.
 	 */
 	UFUNCTION(BlueprintCallable, Category = "Visual")
 	static FVector GetScaleForMatter(float Volume, FGameplayTag FormTag)
 	{
 		// Simple procedural scaling logic derived from Mass and Volume.
 		// Assuming standard density = 1.0, Scale 1.0 = Volume 1000 (10x10x10 cube).
-		
+
 		if (Volume <= 0.0f)
 		{
 			return FVector::OneVector;
@@ -75,7 +69,7 @@ public:
 
 		// Cube root of volume ratio to get linear scale factor
 		float LinearScale = FMath::Pow(Volume / 1000.0f, 1.0f / 3.0f);
-		
+
 		// Logika Penskalaan Non-Uniform
 		if (FormTag.MatchesTag(FGameplayTag::RequestGameplayTag(UMatterTagLibrary::Form_Weapon_Blade)))
 		{
@@ -87,7 +81,7 @@ public:
 			// Hammer: Bulkier, uniform head
 			return FVector(LinearScale * 1.2f, LinearScale * 1.2f, LinearScale * 1.5f);
 		}
-		
+
 		return FVector(LinearScale);
 	}
 };

@@ -21,9 +21,13 @@ UObject* UMatterCatalogFactory::FactoryCreateNew(
 	FFeedbackContext* Warn)
 {
 	// UE creates the package and the asset via the standard factory path.
-	// UMatterCatalog::PostInitProperties auto-populates default entries
-	// (Iron/Oak/Granite) for brand-new instances, so we don't need to
-	// fill anything in here.
+	// The catalog is created empty - the designer seeds it with the
+	// default starter library by clicking the "Populate Default Entries"
+	// button on the details panel once the editor has fully loaded. We
+	// do not auto-populate here, because at factory-creation time the
+	// MatterSystem module's native gameplay tags may not be registered
+	// yet, which produced invalid FGameplayTag rows under the old
+	// auto-populate flow.
 	return NewObject<UMatterCatalog>(InParent, InClass, InName, Flags);
 }
 

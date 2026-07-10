@@ -6,6 +6,7 @@
 #include "Extensions/MatterRefineryExtension.h"
 #include "Extensions/MatterCoreExtension.h"
 #include "MatterDefinition.h"
+#include "MatterEventSubsystem.h"
 #include "MassCommonFragments.h"
 #include "MassExecutionContext.h"
 #include "MassEntityManager.h"
@@ -118,7 +119,7 @@ void UMatterRefineryProcessor::ConfigureQueries(const TSharedRef<FMassEntityMana
 
 void UMatterRefineryProcessor::Execute(FMassEntityManager& EntityManager, FMassExecutionContext& Context)
 {
-	ProcessingQuery.ForEachEntityChunk(Context, [this](FMassExecutionContext& Context)
+	ProcessingQuery.ForEachEntityChunk(Context, [this, &EntityManager](FMassExecutionContext& Context)
 	{
 		const float DeltaTime = Context.GetDeltaTimeSeconds();
 		
@@ -210,9 +211,21 @@ void UMatterRefineryProcessor::Execute(FMassEntityManager& EntityManager, FMassE
 					PhysicalFrag.SetMass(NewMass);
 					StatFrag.SetQualityAlpha(NewQuality);
 
+					// Broadcast quality change to game-specific listeners (storage, market, etc.)
+					if (UMatterEventSubsystem* EventSys = UMatterEventSubsystem::Get(EntityManager.GetWorld()))
+					{
+						EventSys->BroadcastQualityChanged(Entity, NewQuality);
+					}
+
 					// F2: RefinedResult is a TSoftObjectPtr — resolve on demand so the
 					// refinery tree isn't force-loaded with every Core/Transformation asset.
 					const UMatterDefinition* NewDefinition = Extension->RefinedResult.LoadSynchronous();
+
+					// Note: Transmutation changes the entity's identity (UMatterDefinition*) but
+					// the form tag is read from the new definition's MaterialTag. Listeners that
+					// need the new form tag should re-query via EntityManager.GetConstSharedFragment
+					// after the deferred command runs (i.e., on the next tick). The Transformation
+					// processor handles the form-change broadcast for the common case.
 
 					// Atomic Transmutation - migrate the entity to a new archetype
 					// whose shared fragments point to the new refinery extension and
