@@ -3,7 +3,7 @@
 	"Version": 1,
 	"VersionName": "1.0",
 	"FriendlyName": "Matter",
-	"Description": "Unified matter system: foundational types, core definitions, gameplay tag registration, multi-stage refinement, linear form transformation, weapon assembly, schema-driven visual mapping, and editor pipeline.",
+	"Description": "Unified matter system: foundational types, core definitions, gameplay tag registration, multi-stage refinement, linear form transformation, generic composition, schema-driven visual mapping, and editor pipeline.",
 	"Category": "Gameplay",
 	"CreatedBy": "Teuku",
 	"CreatedByURL": "",
@@ -41,7 +41,7 @@
 			"LoadingPhase": "Default"
 		},
 		{
-			"Name": "MatterAssembly",
+			"Name": "MatterComposition",
 			"Type": "Runtime",
 			"LoadingPhase": "Default"
 		},

@@ -4,11 +4,9 @@
 
 #include "Modules/ModuleManager.h"
 
-class FMatterAssemblyModule : public IModuleInterface
+class FMatterCompositionModule : public IModuleInterface
 {
 public:
-
-	/** IModuleInterface implementation */
 	virtual void StartupModule() override;
 	virtual void ShutdownModule() override;
 };

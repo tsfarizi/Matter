@@ -5,6 +5,7 @@
 #include "CoreMinimal.h"
 #include "Mass/EntityHandle.h"
 #include "GameplayTagContainer.h"
+#include "Fragments/RefinedSpecFragments.h"  // For FRefinedSpec (in MatterCore)
 
 /**
  * Broadcast when a new matter entity has been spawned in the world.
@@ -33,3 +34,17 @@ DECLARE_MULTICAST_DELEGATE_TwoParams(FOnMatterFormChanged, FMassEntityHandle /*E
  * decay, craftsmanship boosts, etc.)
  */
 DECLARE_MULTICAST_DELEGATE_TwoParams(FOnMatterQualityChanged, FMassEntityHandle /*Entity*/, float /*NewAlpha*/);
+
+/**
+ * Broadcast when a matter entity has completed refinery processing.
+ * The spec describes WHAT was produced; the game layer decides HOW to use it.
+ * 
+ * Listeners (workflow, interpretation) use this to:
+ *   - Read the refined spec
+ *   - Consult game-specific rules
+ *   - Create appropriate game components
+ */
+DECLARE_MULTICAST_DELEGATE_TwoParams(
+	FOnMatterRefinementCompleted, 
+	FMassEntityHandle /*Entity*/, 
+	const FRefinedSpec& /*Spec*/);

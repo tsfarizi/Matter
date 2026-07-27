@@ -15,7 +15,8 @@ public class MatterEvents : ModuleRules
 				"CoreUObject",
 				"Engine",
 				"MassEntity",
-				"GameplayTags"
+				"GameplayTags",
+				"MatterCore"  // For FRefinedSpec type
 			}
 		);
 	}

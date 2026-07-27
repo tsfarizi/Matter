@@ -182,3 +182,7 @@ struct MATTERREFINERY_API FMatterRefinableTag : public FMassTag
 {
 	GENERATED_BODY()
 };
+
+// NOTE: FRefinedSpec and FMatterRefinedSpecFragment have been moved to
+// MatterCore/Public/Fragments/RefinedSpecFragments.h to avoid circular
+// dependencies between MatterEvents and MatterRefinery.

@@ -42,6 +42,7 @@ public:
 	FDelegateHandle BindToMaterialDespawned(const FOnMatterMaterialDespawned::FDelegate& Delegate);
 	FDelegateHandle BindToFormChanged(const FOnMatterFormChanged::FDelegate& Delegate);
 	FDelegateHandle BindToQualityChanged(const FOnMatterQualityChanged::FDelegate& Delegate);
+	FDelegateHandle BindToRefinementCompleted(const FOnMatterRefinementCompleted::FDelegate& Delegate);
 
 	/** Generic unbind — pass the handle returned by any Bind* method. */
 	void Unbind(FDelegateHandle Handle);
@@ -56,10 +57,12 @@ public:
 	void BroadcastMaterialDespawned(FMassEntityHandle Entity);
 	void BroadcastFormChanged(FMassEntityHandle Entity, FGameplayTag NewFormTag);
 	void BroadcastQualityChanged(FMassEntityHandle Entity, float NewAlpha);
+	void BroadcastRefinementCompleted(FMassEntityHandle Entity, const FRefinedSpec& Spec);
 
 private:
 	FOnMatterMaterialSpawned OnMaterialSpawned;
 	FOnMatterMaterialDespawned OnMaterialDespawned;
 	FOnMatterFormChanged OnFormChanged;
 	FOnMatterQualityChanged OnQualityChanged;
+	FOnMatterRefinementCompleted OnRefinementCompleted;
 };

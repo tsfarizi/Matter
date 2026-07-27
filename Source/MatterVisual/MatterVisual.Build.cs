@@ -27,7 +27,6 @@ public class MatterVisual : ModuleRules
 			{
 				"Core",
 				"MatterCore",
-				"MatterAssembly",
 				"MatterRefinery",
 			"MassCore",
 			"MassEntity",

@@ -3,6 +3,8 @@
 #include "MatterRefineryProcessor.h"
 #include "Fragments/MatterRefineryFragments.h"
 #include "Fragments/MatterFragments.h"
+#include "Fragments/MatterFormFragment.h"  // For FMatterFormFragment
+#include "Fragments/RefinedSpecFragments.h"  // For FRefinedSpec (in MatterCore)
 #include "Extensions/MatterRefineryExtension.h"
 #include "Extensions/MatterCoreExtension.h"
 #include "MatterDefinition.h"
@@ -181,42 +183,57 @@ void UMatterRefineryProcessor::Execute(FMassEntityManager& EntityManager, FMassE
 				// Remove input fragment to stop processing loop
 				Context.Defer().RemoveFragment<FMatterProcessingInputFragment>(Entity);
 
-				// Handle Transmutation
+				// Task 3: Implement Quality & Yield (Alpha Purity)
+				
+				// Quality Inheritance: Retrieve Alpha (Purity) from FQualityState
+				const float OriginalAlpha = StatFrag.GetQualityAlpha();
+				const float OriginalMass = PhysicalFrag.GetMass();
+				const float OriginalVolume = PhysicalFrag.GetVolume();
+
+				// Yield Calculation: Proportional and Measurable
+				// 1. Efficiency Bonus: Derived from StabilityPreservation.
+				//    Represents the operator's skill or tool quality in minimizing waste.
+				//    0.0 Preservation -> 1.0x multiplier (Base)
+				//    1.0 Preservation -> 1.5x multiplier (50% Bonus Yield)
+				const float EfficiencyBonus = 1.0f + (InputFrag.StabilityPreservation * 0.5f);
+
+				// 2. Mass Yield: High Alpha & High Mass -> High Result
+				//    Formula: Mass * Purity * BaseRatio * Efficiency
+				//    Logic: We extract the pure material (Mass * Alpha), apply the process conversion rate,
+				//    and then apply the efficiency bonus to minimize slag/waste.
+				const float NewMass = OriginalMass * OriginalAlpha * Extension->ConversionRatio * EfficiencyBonus;
+
+				// 3. Quality Yield: Boosted by preservation
+				//    We allow the quality to improve relative to the input, rewarding high stability preservation.
+				const float NewQuality = FMath::Min(1.0f, OriginalAlpha * EfficiencyBonus);
+
+				// Apply calculated values to the entity
+				PhysicalFrag.SetMass(NewMass);
+				StatFrag.SetQualityAlpha(NewQuality);
+
+				// Broadcast quality change to game-specific listeners (storage, market, etc.)
+				if (UMatterEventSubsystem* EventSys = UMatterEventSubsystem::Get(EntityManager.GetWorld()))
+				{
+					EventSys->BroadcastQualityChanged(Entity, NewQuality);
+				}
+
+				// ✅ NEW: Build FRefinedSpec from Extension
+				FRefinedSpec NewSpec = Extension->BuildRefinedSpec(
+					OriginalMass, OriginalVolume, OriginalAlpha, EfficiencyBonus);
+
+				// Add FMatterRefinedSpecFragment to entity
+				Context.Defer().AddFragment<FMatterRefinedSpecFragment>(Entity);
+
+				// Broadcast refinement completed for game layer to interpret
+				if (UMatterEventSubsystem* EventSys = UMatterEventSubsystem::Get(EntityManager.GetWorld()))
+				{
+					EventSys->BroadcastRefinementCompleted(Entity, NewSpec);
+				}
+
+				// TEMPORARY: Keep old transmutation for backward compatibility
+				// TODO: Remove in Phase 6 after BlacksmithWorkflow migration
 				if (Extension->RefinedResult.IsValid())
 				{
-					// Task 3: Implement Quality & Yield (Alpha Purity)
-					
-					// Quality Inheritance: Retrieve Alpha (Purity) from FQualityState
-					const float OriginalAlpha = StatFrag.GetQualityAlpha();
-					const float OriginalMass = PhysicalFrag.GetMass();
-
-					// Yield Calculation: Proportional and Measurable
-					// 1. Efficiency Bonus: Derived from StabilityPreservation.
-					//    Represents the operator's skill or tool quality in minimizing waste.
-					//    0.0 Preservation -> 1.0x multiplier (Base)
-					//    1.0 Preservation -> 1.5x multiplier (50% Bonus Yield)
-					const float EfficiencyBonus = 1.0f + (InputFrag.StabilityPreservation * 0.5f);
-
-					// 2. Mass Yield: High Alpha & High Mass -> High Result
-					//    Formula: Mass * Purity * BaseRatio * Efficiency
-					//    Logic: We extract the pure material (Mass * Alpha), apply the process conversion rate,
-					//    and then apply the efficiency bonus to minimize slag/waste.
-					const float NewMass = OriginalMass * OriginalAlpha * Extension->ConversionRatio * EfficiencyBonus;
-
-					// 3. Quality Yield: Boosted by preservation
-					//    We allow the quality to improve relative to the input, rewarding high stability preservation.
-					const float NewQuality = FMath::Min(1.0f, OriginalAlpha * EfficiencyBonus);
-
-					// Apply calculated values to the entity (which will carry over to new identity)
-					PhysicalFrag.SetMass(NewMass);
-					StatFrag.SetQualityAlpha(NewQuality);
-
-					// Broadcast quality change to game-specific listeners (storage, market, etc.)
-					if (UMatterEventSubsystem* EventSys = UMatterEventSubsystem::Get(EntityManager.GetWorld()))
-					{
-						EventSys->BroadcastQualityChanged(Entity, NewQuality);
-					}
-
 					// F2: RefinedResult is a TSoftObjectPtr — resolve on demand so the
 					// refinery tree isn't force-loaded with every Core/Transformation asset.
 					const UMatterDefinition* NewDefinition = Extension->RefinedResult.LoadSynchronous();
@@ -252,10 +269,10 @@ void UMatterRefineryProcessor::Execute(FMassEntityManager& EntityManager, FMassE
 						UE_LOG(LogTemp, Warning, TEXT("MatterRefineryProcessor: RefinedResult '%s' could not be loaded or has no UMatterRefineryExtension - cannot transmute entity."),
 							*Extension->RefinedResult.ToString());
 					}
-
-					// Add complete tag
-					Context.Defer().AddTag<FMatterRefineryCompleteTag>(Entity);
 				}
+
+				// Add complete tag
+				Context.Defer().AddTag<FMatterRefineryCompleteTag>(Entity);
 			}
 		}
 	});

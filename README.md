@@ -2,7 +2,7 @@
 
 Unified matter system for Unreal Engine 5.8: foundational types, core
 definitions, gameplay tag registration, multi-stage refinement, linear form
-transformation, weapon assembly, schema-driven visual mapping, and editor
+transformation, generic composition, schema-driven visual mapping, and editor
 pipelines — all in one plugin.
 
 ## Part of ProjectTheForge
@@ -21,7 +21,7 @@ For the full architecture, see the
 
 ## Modules
 
-The plugin is split into 11 modules, each preserving the separation of
+The plugin is split into 10 modules, each preserving the separation of
 concerns that previously lived in their own plugin:
 
 ### Runtime
@@ -29,12 +29,13 @@ concerns that previously lived in their own plugin:
 | Module                | Responsibility                                              |
 |-----------------------|-------------------------------------------------------------|
 | `PrimalTypes`         | Foundational USTRUCTs: `FPhysicalInfo`, `FStatRange`, `FStatModifier`, `FQualityState`, `FResourcePool`, `FRegenerationRate`, `FDamageInfo` |
-| `MatterCore`          | `UMatterDefinition`, `UMatterExtension`, `UMatterCoreExtension`, `UMatterTagLibrary`, `UMatterCatalog`, Mass fragments (`FMatterPhysicalFragment`, `FMatterStatFragment`, `FMatterFormFragment`), mass tags |
+| `MatterCore`          | `UMatterDefinition`, `UMatterExtension`, `UMatterCoreExtension`, `UMatterTagLibrary`, `UMatterCatalog`, Mass fragments (`FMatterPhysicalFragment`, `FMatterStatFragment`, `FMatterFormFragment`, `FRefinedSpec`), mass tags |
 | `MatterSystem`        | `UMatterTrait` (agnostic extension executor) + native gameplay tag registration at module startup |
-| `MatterRefinery`      | `UMatterRefineryExtension`, `UMatterRefineryProcessor`, refinery fragments/tags, multi-stage refinement with atomic archetype swap |
+| `MatterRefinery`      | `UMatterRefineryExtension`, `UMatterRefineryProcessor`, refinery fragments/tags, multi-stage refinement with FRefinedSpec output |
 | `MatterTransformation`| `UMatterTransformationExtension`, `UMatterTransformationProcessor`, linear form progression (Raw → Industrial) |
-| `MatterAssembly`      | `UMatterAssemblyExtension`, `UWeaponAssemblyProcessor`, weapon-assembly rules (brittle + hilt + vibration damping) |
+| `MatterComposition`   | `UMatterCompositionExtension`, `UCompositionProcessor`, generic composition system for assembling parts into products |
 | `MatterVisual`        | `UMatterVisualSchema`, `UMatterVisualSubsystem`, `UMatterVisualDeveloperSettings`, `UMatterVisualProcessor`, `UMatterVisualTrait`, visual fragment |
+| `MatterEvents`        | `UMatterEventSubsystem`, event bus for matter lifecycle (spawn/despawn/form-change/quality-change/refinement-completed) |
 
 ### Editor (loaded only in editor builds)
 
@@ -61,7 +62,9 @@ MatterCore
             │                              │
             └─► MatterVisual ◄─────────────┤
                     │                      │
-                    └─► MatterAssembly ────┘
+                    └─► MatterComposition ─┘
+                            │
+                            └─► MatterEvents
 ```
 
 Editor modules depend on the corresponding runtime modules and form a

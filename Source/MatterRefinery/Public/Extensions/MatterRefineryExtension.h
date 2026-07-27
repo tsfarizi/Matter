@@ -5,6 +5,7 @@
 #include "CoreMinimal.h"
 #include "MatterExtension.h"
 #include "GameplayTagContainer.h"
+#include "Fragments/RefinedSpecFragments.h"  // For FRefinedSpec (in MatterCore)
 #include "MatterRefineryExtension.generated.h"
 
 class UMatterDefinition;
@@ -141,12 +142,41 @@ public:
 	// -------------------------------------------------------------------------
 
 	/**
+	 * Output form tag for the refined product.
+	 * This is what the spec will contain as OutputFormTag.
+	 * 
+	 * Examples:
+	 *   - Form.Component.Blade (for weapon crafting)
+	 *   - Form.Ingredient.PotionBase (for alchemy)
+	 *   - Form.Armor.Plate (for armor crafting)
+	 *   - Form.Component.Handle (for tool crafting)
+	 * 
+	 * The game-specific layer reads this and decides what to create.
+	 */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Refinery|Output")
+	FGameplayTag OutputFormTag;
+
+	/**
+	 * Optional metadata template for the refined product.
+	 * Key-value pairs that will be included in FRefinedSpec::Metadata.
+	 * 
+	 * Examples:
+	 *   {"Sharpness": 0.8, "Flexibility": 0.3}
+	 *   {"Purity": 0.95, "Concentration": 0.7}
+	 */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Refinery|Output")
+	TMap<FName, float> OutputMetadataTemplate;
+
+	/**
 	 * Optional soft reference to the material definition produced by this
 	 * refinery. Soft ref so a tier asset can reference the next tier's
 	 * definition without forcing it to load.
+	 * 
+	 * DEPRECATED: Use OutputFormTag instead. This property is kept for
+	 * backward compatibility and will be removed in a future version.
 	 */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Refinery|Runtime",
-		meta = (DisplayName = "Refined Result (soft ref)"))
+		meta = (DisplayName = "Refined Result (soft ref)", DeprecatedProperty))
 	TSoftObjectPtr<UMatterDefinition> RefinedResult;
 
 	// -------------------------------------------------------------------------
@@ -175,6 +205,29 @@ public:
 	 */
 	UFUNCTION(BlueprintCallable, Category = "Refinery")
 	UMatterDefinition* CreateRefined(UMatterDefinition* Source) const;
+
+	/**
+	 * Builds a FRefinedSpec from the current extension configuration.
+	 * Called by MatterRefineryProcessor when processing completes.
+	 * 
+	 * @param InputMass       Mass of the input material
+	 * @param InputVolume     Volume of the input material
+	 * @param QualityAlpha    Quality alpha of the input material (0.0-1.0)
+	 * @param EfficiencyBonus Efficiency bonus from processing (1.0+)
+	 * @return                The refined specification
+	 */
+	FRefinedSpec BuildRefinedSpec(float InputMass, float InputVolume, 
+								   float QualityAlpha, float EfficiencyBonus) const
+	{
+		FRefinedSpec Spec;
+		Spec.OutputFormTag = OutputFormTag;
+		Spec.QualityTier = RefinementTier;
+		Spec.OutputMass = InputMass * QualityAlpha * ConversionRatio * EfficiencyBonus;
+		Spec.OutputVolume = InputVolume * ConversionRatio;
+		Spec.ValueMultiplier = TierValueMultiplier;
+		Spec.Metadata = OutputMetadataTemplate;
+		return Spec;
+	}
 
 	// -------------------------------------------------------------------------
 	// Extension Interface
